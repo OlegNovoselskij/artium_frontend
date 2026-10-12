@@ -8,7 +8,7 @@ type PasswordFieldProps = Omit<TextFieldProps, "type" | "icon" | "trailing">;
 
 export function PasswordField(props: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
-  const ToggleIcon = visible ? EyeOff : Eye;
+  const ToggleIcon = visible ? Eye : EyeOff;
 
   return (
     <TextField

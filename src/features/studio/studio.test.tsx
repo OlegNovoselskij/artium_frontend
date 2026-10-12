@@ -172,8 +172,79 @@ describe("create course", () => {
       level: "beginner",
       price: "59",
       description: null,
-      cover_url: null,
     });
+    expect(body).not.toHaveProperty("cover_url");
+  });
+
+  it("uploads the chosen cover image after the course is created", async () => {
+    mockTeacher();
+    const calls: string[] = [];
+    let uploadedType: string | null = null;
+    const storageUrl = "https://storage.test/upload/courses/42/cover/a.png";
+    server.use(
+      http.get(`${API}/categories`, () => HttpResponse.json([{ id: 1, name: "Programming" }])),
+      http.post(`${API}/courses`, () => {
+        calls.push("create");
+        return HttpResponse.json(buildCourse({ id: 42, status: "draft" }), { status: 201 });
+      }),
+      http.post(`${API}/courses/42/cover/upload-url`, async ({ request }) => {
+        calls.push("request");
+        expect(await request.json()).toMatchObject({
+          filename: "cover.png",
+          content_type: "image/png",
+          size: 4,
+        });
+        return HttpResponse.json({
+          upload_url: storageUrl,
+          method: "PUT",
+          headers: { "Content-Type": "image/png" },
+          upload_ticket: "ticket-1",
+          expires_in: 900,
+        });
+      }),
+      http.put(storageUrl, ({ request }) => {
+        calls.push("put");
+        uploadedType = request.headers.get("content-type");
+        return new HttpResponse(null, { status: 200 });
+      }),
+      http.post(`${API}/courses/42/cover/confirm`, async ({ request }) => {
+        calls.push("confirm");
+        expect(await request.json()).toEqual({ upload_ticket: "ticket-1" });
+        return HttpResponse.json(buildCourse({ id: 42, status: "draft" }));
+      }),
+    );
+    const user = userEvent.setup();
+    const { router } = renderApp({ path: "/studio/courses/new", token: "t" });
+    await user.type(await screen.findByLabelText("Title"), "Testing React");
+    await user.click(screen.getByRole("combobox", { name: "Category" }));
+    await user.click(await screen.findByRole("option", { name: "Programming" }));
+    await user.upload(
+      screen.getByLabelText("Cover image"),
+      new File(["data"], "cover.png", { type: "image/png" }),
+    );
+    expect(screen.getByAltText("Selected cover: cover.png")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Create course" }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/studio/courses/42");
+    });
+    expect(calls).toEqual(["create", "request", "put", "confirm"]);
+    expect(uploadedType).toBe("image/png");
+  });
+
+  it("rejects a cover image of the wrong type before saving", async () => {
+    mockTeacher();
+    server.use(
+      http.get(`${API}/categories`, () => HttpResponse.json([{ id: 1, name: "Programming" }])),
+    );
+    const user = userEvent.setup({ applyAccept: false });
+    renderApp({ path: "/studio/courses/new", token: "t" });
+    await user.upload(
+      await screen.findByLabelText("Cover image"),
+      new File(["data"], "cover.gif", { type: "image/gif" }),
+    );
+    expect(await screen.findByText(/This file type is not supported/)).toBeInTheDocument();
+    expect(screen.queryByAltText(/Selected cover/)).not.toBeInTheDocument();
   });
 
   it("maps a server validation error onto the field", async () => {

@@ -15,6 +15,12 @@ export const VIDEO_RULES: FileRules = {
   hint: "MP4 or WebM, up to 2 GB",
 };
 
+export const COVER_RULES: FileRules = {
+  types: ["image/jpeg", "image/png", "image/webp"],
+  maxBytes: 5 * MEGABYTE,
+  hint: "JPG, PNG or WebP, up to 5 MB",
+};
+
 export const MATERIAL_RULES: FileRules = {
   types: [
     "application/pdf",
@@ -39,6 +45,7 @@ const EXTENSION_TYPES: Record<string, string> = {
   png: "image/png",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
+  webp: "image/webp",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

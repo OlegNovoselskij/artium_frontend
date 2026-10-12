@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { Controller, useForm } from "react-hook-form";
+import { useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import type { Course } from "@/api/types";
 import { FormError } from "@/components/feedback/form-error";
@@ -27,9 +28,12 @@ import {
   toCoursePayload,
   type CourseFormValues,
 } from "../course-schema";
+import { KEEP_COVER, hasCoverChange, type CoverChange } from "../cover";
+import { CoverPicker } from "./cover-picker";
 
-const FIELDS = ["title", "description", "category_id", "level", "price", "cover_url"] as const;
+const FIELDS = ["title", "description", "category_id", "level", "price"] as const;
 const NO_CATEGORY = 0;
+const NEW_COURSE_ID = 0;
 
 interface CourseFormProps {
   course: Course | null;
@@ -38,6 +42,7 @@ interface CourseFormProps {
   pending: boolean;
   onSubmit: (
     payload: ReturnType<typeof toCoursePayload>,
+    cover: CoverChange,
     onServerError: (error: unknown) => void,
   ) => void;
 }
@@ -49,7 +54,6 @@ function initialValues(course: Course | null): CourseFormValues {
     category_id: course?.category.id ?? NO_CATEGORY,
     level: course && isCourseLevel(course.level) ? course.level : "beginner",
     price: course?.price ?? "0",
-    cover_url: course?.cover_url ?? "",
   };
 }
 
@@ -65,12 +69,14 @@ export function CourseForm({
     resolver: zodResolver(courseSchema),
     defaultValues: initialValues(course),
   });
+  const [cover, setCover] = useState<CoverChange>(KEEP_COVER);
   const { control, register, handleSubmit, setError, formState } = form;
+  const title = useWatch({ control, name: "title" });
   const { errors, isDirty } = formState;
   const { handleError } = useServerFormErrors<CourseFormValues>({ setError, fields: FIELDS });
 
   const submit = handleSubmit((values) => {
-    onSubmit(toCoursePayload(values), handleError);
+    onSubmit(toCoursePayload(values), cover, handleError);
   });
 
   return (
@@ -149,17 +155,21 @@ export function CourseForm({
           error={errors.price?.message}
           {...register("price")}
         />
-        <TextField
-          label="Cover image link"
-          type="url"
-          hint="Optional. A generated cover is used when empty."
-          error={errors.cover_url?.message}
-          {...register("cover_url")}
-        />
       </div>
+      <CoverPicker
+        courseId={course?.id ?? NEW_COURSE_ID}
+        title={title}
+        currentUrl={course?.cover_url ?? null}
+        change={cover}
+        onChange={setCover}
+        disabled={pending}
+      />
       <FormError message={errors.root?.server?.message} />
       <div>
-        <Button type="submit" disabled={pending || (course !== null && !isDirty)}>
+        <Button
+          type="submit"
+          disabled={pending || (course !== null && !isDirty && !hasCoverChange(cover))}
+        >
           {pending ? pendingLabel : submitLabel}
         </Button>
       </div>

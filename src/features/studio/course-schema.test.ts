@@ -8,7 +8,6 @@ const valid = {
   category_id: 1,
   level: "beginner",
   price: "49.90",
-  cover_url: "",
 } as const;
 
 describe("courseSchema", () => {
@@ -29,27 +28,16 @@ describe("courseSchema", () => {
     }
   });
 
-  it("only accepts web links for the cover", () => {
-    expect(
-      courseSchema.safeParse({ ...valid, cover_url: "https://cdn.example.com/a.png" }).success,
-    ).toBe(true);
-    expect(courseSchema.safeParse({ ...valid, cover_url: "javascript:alert(1)" }).success).toBe(
-      false,
-    );
-  });
-
   it("requires a category", () => {
     expect(courseSchema.safeParse({ ...valid, category_id: 0 }).success).toBe(false);
   });
 });
 
 describe("toCoursePayload", () => {
-  it("turns empty optional fields into null", () => {
-    expect(toCoursePayload({ ...valid, description: "", cover_url: "" })).toMatchObject({
-      description: null,
-      cover_url: null,
-      price: "49.90",
-    });
+  it("turns an empty description into null and never carries a cover link", () => {
+    const payload = toCoursePayload({ ...valid, description: "" });
+    expect(payload).toMatchObject({ description: null, price: "49.90" });
+    expect(payload).not.toHaveProperty("cover_url");
   });
 });
 

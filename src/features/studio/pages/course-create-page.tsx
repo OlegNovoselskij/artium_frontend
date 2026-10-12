@@ -23,8 +23,8 @@ export function Component() {
           submitLabel="Create course"
           pendingLabel="Creating course"
           pending={create.isPending}
-          onSubmit={(payload, onServerError) => {
-            create.mutate(payload, { onError: onServerError });
+          onSubmit={(body, cover, onServerError) => {
+            create.mutate({ body, cover }, { onError: onServerError });
           }}
         />
       </div>

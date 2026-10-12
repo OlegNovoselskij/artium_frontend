@@ -22,6 +22,7 @@ import { useCourseStatusActions, useUpdateCourse } from "../hooks";
 import { canArchive, canDelete, canPublish } from "../status";
 
 const HTTP_NOT_FOUND = 404;
+const NO_COVER_KEY = "no-cover";
 
 function BuilderSkeleton() {
   return (
@@ -100,12 +101,13 @@ function SettingsTab({ course }: { course: Course }) {
   return (
     <div className="max-w-2xl rounded-panel border border-line bg-surface p-6">
       <CourseForm
+        key={course.cover_url ?? NO_COVER_KEY}
         course={course}
         submitLabel="Save details"
         pendingLabel="Saving"
         pending={update.isPending}
-        onSubmit={(payload, onServerError) => {
-          update.mutate(payload, { onError: onServerError });
+        onSubmit={(body, cover, onServerError) => {
+          update.mutate({ body, cover }, { onError: onServerError });
         }}
       />
     </div>

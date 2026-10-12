@@ -15,6 +15,7 @@ import {
   studioKeys,
   updateCourse,
 } from "./api";
+import { applyCoverChangeSafely, type CoverChange } from "./cover";
 
 export function useCourseChangeRefresh(courseId: number | null) {
   const queryClient = useQueryClient();
@@ -27,14 +28,28 @@ export function useCourseChangeRefresh(courseId: number | null) {
   }, [queryClient, courseId]);
 }
 
+interface CourseSubmission<TBody> {
+  body: TBody;
+  cover: CoverChange;
+}
+
+function reportCoverProblem(problem: string): void {
+  notify.info("The cover image was not saved", `${problem} You can add it again in Settings.`);
+}
+
 export function useCreateCourse() {
   const navigate = useNavigate();
   const refresh = useCourseChangeRefresh(null);
   return useMutation({
-    mutationFn: (body: CourseCreate) => createCourse(body),
-    onSuccess: (course) => {
+    mutationFn: async ({ body, cover }: CourseSubmission<CourseCreate>) => {
+      const course = await createCourse(body);
+      const coverProblem = await applyCoverChangeSafely(course.id, cover);
+      return { course, coverProblem };
+    },
+    onSuccess: ({ course, coverProblem }) => {
       refresh();
       notify.success("Course created. Add modules and lessons next.");
+      if (coverProblem !== null) reportCoverProblem(coverProblem);
       void navigate(`/studio/courses/${course.id}`);
     },
   });
@@ -43,10 +58,14 @@ export function useCreateCourse() {
 export function useUpdateCourse(courseId: number) {
   const refresh = useCourseChangeRefresh(courseId);
   return useMutation({
-    mutationFn: (body: CourseUpdate) => updateCourse(courseId, body),
-    onSuccess: () => {
+    mutationFn: async ({ body, cover }: CourseSubmission<CourseUpdate>) => {
+      await updateCourse(courseId, body);
+      return applyCoverChangeSafely(courseId, cover);
+    },
+    onSuccess: (coverProblem) => {
       refresh();
       notify.success("Course details saved.");
+      if (coverProblem !== null) reportCoverProblem(coverProblem);
     },
   });
 }

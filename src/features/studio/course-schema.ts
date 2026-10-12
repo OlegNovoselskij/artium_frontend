@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { isHttpUrl } from "@/lib/url";
-
 export const COURSE_LEVELS = ["beginner", "intermediate", "advanced"] as const;
 
 export type CourseLevel = (typeof COURSE_LEVELS)[number];
@@ -15,7 +13,6 @@ export const LEVEL_LABELS: Record<CourseLevel, string> = {
 const TITLE_MIN_LENGTH = 3;
 const TITLE_MAX_LENGTH = 200;
 const DESCRIPTION_MAX_LENGTH = 5000;
-const COVER_MAX_LENGTH = 500;
 const PRICE_PATTERN = /^\d{1,8}(\.\d{1,2})?$/;
 
 export const courseSchema = z.object({
@@ -34,14 +31,6 @@ export const courseSchema = z.object({
     .string()
     .trim()
     .regex(PRICE_PATTERN, "Enter a price like 49 or 49.90, or 0 for a free course"),
-  cover_url: z
-    .string()
-    .trim()
-    .max(COVER_MAX_LENGTH, `Use at most ${COVER_MAX_LENGTH} characters`)
-    .refine(
-      (value) => value === "" || isHttpUrl(value),
-      "Enter a link that starts with http or https",
-    ),
 });
 
 export type CourseFormValues = z.infer<typeof courseSchema>;
@@ -57,6 +46,5 @@ export function toCoursePayload(values: CourseFormValues) {
     category_id: values.category_id,
     level: values.level,
     price: values.price,
-    cover_url: values.cover_url === "" ? null : values.cover_url,
   };
 }
