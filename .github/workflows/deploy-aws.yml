@@ -1,0 +1,51 @@
+name: Deploy to AWS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # OIDC token to assume the AWS role, no stored keys
+
+concurrency:
+  group: aws-frontend-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_REGION: eu-north-1
+      BUCKET: atrium-frontend-537101771973
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Types, lint, formatting, unit tests and a build
+      - run: npm run check
+      # Empty VITE_API_URL: the app calls the API on its own origin (CloudFront routes /api/*)
+      - run: npx vite build --mode aws
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::537101771973:role/atrium-github-frontend
+          aws-region: ${{ env.AWS_REGION }}
+      # Hashed assets are cached forever, index.html is always revalidated
+      - name: Upload to S3
+        run: |
+          aws s3 sync dist "s3://$BUCKET" --delete --exclude index.html --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp dist/index.html "s3://$BUCKET/index.html" --cache-control "no-cache"
+      - name: Refresh CloudFront
+        run: |
+          id=$(aws ssm get-parameter --name /atrium/stand/cloudfront_distribution_id --query Parameter.Value --output text 2>/dev/null || true)
+          if [ -z "$id" ]; then
+            echo "Stand is down. Files are in S3 and will be served when it is up."
+            exit 0
+          fi
+          aws cloudfront create-invalidation --distribution-id "$id" --paths "/index.html" > /dev/null
+          echo "Invalidated /index.html in $id"
