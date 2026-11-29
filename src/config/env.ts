@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const envSchema = z.object({
-  VITE_API_URL: z.string().url().default("http://localhost:8000"),
+  VITE_API_URL: z.union([z.string().url(), z.literal("")]).default("http://localhost:8000"),
   VITE_GOOGLE_CLIENT_ID: z.string().default(""),
 });
 
@@ -15,6 +15,6 @@ if (!parsed.success) {
 }
 
 export const env = {
-  apiUrl: parsed.data.VITE_API_URL.replace(/\/+$/, ""),
+  apiUrl: (parsed.data.VITE_API_URL || window.location.origin).replace(/\/+$/, ""),
   googleClientId: parsed.data.VITE_GOOGLE_CLIENT_ID,
 } as const;
