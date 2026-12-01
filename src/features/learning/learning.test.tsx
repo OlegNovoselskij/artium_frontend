@@ -171,6 +171,7 @@ describe("lesson player", () => {
             original_filename: "cheat.pdf",
             content_type: "application/pdf",
             size_bytes: 1_258_291,
+            processing_status: "done",
           },
         ],
       }),

@@ -139,6 +139,10 @@ export const routes: RouteObject[] = [
                     lazy: () => import("@/features/studio/pages/course-builder-page"),
                   },
                   {
+                    path: "studio/courses/:courseId/lessons/:lessonId/materials/:materialId/draft",
+                    lazy: () => import("@/features/studio/pages/study-draft-page"),
+                  },
+                  {
                     path: "studio/courses/:courseId/analytics",
                     lazy: () => import("@/features/studio/pages/course-analytics-page"),
                   },

@@ -23,6 +23,7 @@ import { useServerFormErrors } from "@/hooks/use-server-form-errors";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes";
 import { formSubmit } from "@/lib/form-submit";
 
+import { isExtracting } from "../../drafts/draft-model";
 import { useDeleteLesson, useUpdateLesson } from "../hooks";
 import { LessonMedia } from "./lesson-media";
 import {
@@ -33,6 +34,7 @@ import {
   type LessonFormValues,
 } from "../lesson-schema";
 
+const EXTRACTION_POLL_MS = 3000;
 const FIELDS = ["title", "content", "lesson_type", "duration", "is_preview"] as const;
 
 function initialValues(lesson: Lesson): LessonFormValues {
@@ -153,7 +155,11 @@ interface LessonEditorProps {
 }
 
 export function LessonEditor({ courseId, lessonId }: LessonEditorProps) {
-  const lesson = useQuery(lessonQuery(lessonId));
+  const lesson = useQuery({
+    ...lessonQuery(lessonId),
+    refetchInterval: (query) =>
+      query.state.data && isExtracting(query.state.data.materials) ? EXTRACTION_POLL_MS : false,
+  });
 
   if (lesson.isPending) {
     return (

@@ -625,6 +625,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/materials/{material_id}/generations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Generations */
+        get: operations["list_generations_api_v1_materials__material_id__generations_get"];
+        put?: never;
+        /** Start Generation */
+        post: operations["start_generation_api_v1_materials__material_id__generations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/generations/{generation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Generation */
+        get: operations["get_generation_api_v1_generations__generation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/generations/{generation_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Generation */
+        post: operations["approve_generation_api_v1_generations__generation_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/generations/{generation_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Generation */
+        post: operations["reject_generation_api_v1_generations__generation_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/{course_id}/enroll": {
         parameters: {
             query?: never;
@@ -1386,6 +1455,11 @@ export interface components {
             /** Teacher Comment */
             teacher_comment: string | null;
         };
+        /** ApproveRequest */
+        ApproveRequest: {
+            /** Question Indexes */
+            question_indexes: number[];
+        };
         /** AttemptOut */
         AttemptOut: {
             /** Id */
@@ -1694,6 +1768,34 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** DraftOption */
+        DraftOption: {
+            /** Text */
+            text: string;
+            /** Is Correct */
+            is_correct: boolean;
+        };
+        /** DraftQuestion */
+        DraftQuestion: {
+            /** Text */
+            text: string;
+            /**
+             * Question Type
+             * @enum {string}
+             */
+            question_type: "single_choice" | "multiple_choice" | "open_text";
+            /** Options */
+            options: components["schemas"]["DraftOption"][];
+            /** Explanation */
+            explanation: string;
+        };
+        /** DraftTerm */
+        DraftTerm: {
+            /** Term */
+            term: string;
+            /** Definition */
+            definition: string;
+        };
         /** EnrollmentOut */
         EnrollmentOut: {
             /** Id */
@@ -1747,6 +1849,63 @@ export interface components {
             drop_off_percent: number;
             /** Biggest Drop */
             biggest_drop: boolean;
+        };
+        /** GenerationOut */
+        GenerationOut: {
+            /** Id */
+            id: number;
+            /** Material Id */
+            material_id: number;
+            /** Status */
+            status: string;
+            /** Error */
+            error: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Status Updated At
+             * Format: date-time
+             */
+            status_updated_at: string;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            content: components["schemas"]["StudyPackDraft"] | null;
+            /** Model */
+            model: string | null;
+            /** Prompt Version */
+            prompt_version: number | null;
+            /** Input Tokens */
+            input_tokens: number | null;
+            /** Output Tokens */
+            output_tokens: number | null;
+            /** Approved Question Ids */
+            approved_question_ids: number[] | null;
+        };
+        /** GenerationSummaryOut */
+        GenerationSummaryOut: {
+            /** Id */
+            id: number;
+            /** Material Id */
+            material_id: number;
+            /** Status */
+            status: string;
+            /** Error */
+            error: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Status Updated At
+             * Format: date-time
+             */
+            status_updated_at: string;
+            /** Reviewed At */
+            reviewed_at: string | null;
         };
         /** GoogleLoginRequest */
         GoogleLoginRequest: {
@@ -1927,6 +2086,8 @@ export interface components {
             content_type: string | null;
             /** Size Bytes */
             size_bytes: number | null;
+            /** Processing Status */
+            processing_status: ("pending" | "queued" | "done" | "needs_ocr" | "no_text" | "skipped" | "failed") | null;
         };
         /** MaterialUploadRequest */
         MaterialUploadRequest: {
@@ -2530,6 +2691,20 @@ export interface components {
             size: number;
             /** Items */
             items: components["schemas"]["StudentRow"][];
+        };
+        /**
+         * StudyPackDraft
+         * @description What the backend accepts from the Lambda. It does not trust that the Lambda has checked it.
+         */
+        StudyPackDraft: {
+            /** Summary */
+            summary: string;
+            /** Topics */
+            topics: string[];
+            /** Terms */
+            terms: components["schemas"]["DraftTerm"][];
+            /** Questions */
+            questions: components["schemas"]["DraftQuestion"][];
         };
         /** SubmitRequest */
         SubmitRequest: {
@@ -4085,6 +4260,165 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SignedUrl"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_generations_api_v1_materials__material_id__generations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationSummaryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_generation_api_v1_materials__material_id__generations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_generation_api_v1_generations__generation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                generation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_generation_api_v1_generations__generation_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                generation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_generation_api_v1_generations__generation_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                generation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationOut"];
                 };
             };
             /** @description Validation Error */

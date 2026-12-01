@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { FileText, Trash2, Video } from "lucide-react";
+import { Video } from "lucide-react";
 import { useCallback, useState } from "react";
 
 import type { Lesson } from "@/api/types";
@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { learningKeys } from "@/features/learning";
 import { useUploadFlow } from "@/hooks/use-upload-flow";
 import { MATERIAL_RULES, VIDEO_RULES, titleFromFilename } from "@/lib/file-rules";
-import { fileTypeLabel, formatBytes } from "@/lib/files";
 import { notify } from "@/lib/notify";
 
 import { useCourseChangeRefresh } from "../../hooks";
@@ -22,6 +21,7 @@ import {
   requestMaterialUpload,
   requestVideoUpload,
 } from "../media-api";
+import { MaterialRow } from "./material-row";
 
 interface LessonMediaProps {
   courseId: number;
@@ -170,31 +170,15 @@ function MaterialsSection({ courseId, lesson }: LessonMediaProps) {
       {lesson.materials.length > 0 ? (
         <ul className="mb-3 flex flex-col gap-2">
           {lesson.materials.map((material) => (
-            <li
+            <MaterialRow
               key={material.id}
-              className="flex items-center gap-3 rounded-card border border-line bg-surface p-3"
-            >
-              <FileText aria-hidden="true" className="size-5 shrink-0 text-brand-600" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{material.title}</p>
-                <p className="truncate text-small text-muted">
-                  {fileTypeLabel(material.content_type, material.original_filename)}
-                  {material.size_bytes === null ? "" : ` · ${formatBytes(material.size_bytes)}`}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                aria-label={`Remove ${material.title}`}
-                disabled={remove.isPending}
-                onClick={() => {
-                  void confirmRemove(material.id, material.title);
-                }}
-              >
-                <Trash2 aria-hidden="true" />
-              </Button>
-            </li>
+              material={material}
+              draftPath={`/studio/courses/${courseId}/lessons/${lesson.id}/materials/${material.id}/draft`}
+              removing={remove.isPending}
+              onRemove={() => {
+                void confirmRemove(material.id, material.title);
+              }}
+            />
           ))}
         </ul>
       ) : null}

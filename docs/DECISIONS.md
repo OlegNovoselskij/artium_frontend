@@ -43,3 +43,4 @@ One line per decision where the docs were silent.
 - Muted text is #62677e (was #6a6f86 in the design tokens) so it keeps 4.5:1 on the sunken and tinted backgrounds; the generated cover label sits on a solid dark pill for the same reason.
 - `index.html` carries a static first-paint shell (top bar and hero text) that React replaces on mount, so first contentful paint does not wait for the JavaScript bundle.
 - Course covers are chosen as an image file (JPG, PNG or WebP, up to 5 MB), previewed in the form and uploaded to storage right after the course is saved; the form no longer sends `cover_url`, and a failed cover upload keeps the saved course and shows a toast.
+- A material's AI study draft has its own page (not the lesson panel), nothing is preselected for approval, and the page polls only while the draft is being written.

@@ -56,3 +56,7 @@ export type AdminOverview = Schemas["OverviewOut"];
 export type RevenuePoint = Schemas["RevenuePoint"];
 export type GrowthPoint = Schemas["GrowthPoint"];
 export type TeacherRow = Schemas["TeacherRow"];
+export type Generation = Schemas["GenerationOut"];
+export type GenerationSummary = Schemas["GenerationSummaryOut"];
+export type StudyDraft = Schemas["StudyPackDraft"];
+export type DraftQuestion = Schemas["DraftQuestion"];
