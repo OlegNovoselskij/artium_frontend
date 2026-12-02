@@ -831,6 +831,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/materials/{material_id}/quiz-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Runs */
+        get: operations["list_runs_api_v1_materials__material_id__quiz_runs_get"];
+        put?: never;
+        /** Start Run */
+        post: operations["start_run_api_v1_materials__material_id__quiz_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quiz-runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_api_v1_quiz_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quiz-runs/{run_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_v1_quiz_runs__run_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quiz-runs/{run_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Run */
+        post: operations["retry_run_api_v1_quiz_runs__run_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/modules/{module_id}/quiz": {
         parameters: {
             query?: never;
@@ -1919,12 +1988,49 @@ export interface components {
             /** Size */
             size: number;
         };
+        /**
+         * DecisionIn
+         * @description The answer of the teacher. Indexes are the ones of the questions in the draft.
+         */
+        DecisionIn: {
+            /** Round */
+            round: number;
+            /**
+             * Reject
+             * @default false
+             */
+            reject: boolean;
+            /** Approved */
+            approved?: number[];
+            /** Comments */
+            comments?: {
+                [key: string]: string;
+            };
+        };
         /** DraftOption */
         DraftOption: {
             /** Text */
             text: string;
             /** Is Correct */
             is_correct: boolean;
+        };
+        /** DraftOptionOut */
+        DraftOptionOut: {
+            /** Text */
+            text: string;
+            /** Is Correct */
+            is_correct: boolean;
+        };
+        /** DraftOut */
+        DraftOut: {
+            /** Round */
+            round: number;
+            /** Last Round */
+            last_round: boolean;
+            /** Approved Count */
+            approved_count: number;
+            /** Questions */
+            questions: components["schemas"]["DraftQuestionOut"][];
         };
         /** DraftQuestion */
         DraftQuestion: {
@@ -1939,6 +2045,23 @@ export interface components {
             options: components["schemas"]["DraftOption"][];
             /** Explanation */
             explanation: string;
+        };
+        /** DraftQuestionOut */
+        DraftQuestionOut: {
+            /** Index */
+            index: number;
+            /** Topic */
+            topic: string;
+            /** Section */
+            section: string;
+            /** Text */
+            text: string;
+            /** Options */
+            options: components["schemas"]["DraftOptionOut"][];
+            /** Explanation */
+            explanation: string;
+            /** Quote */
+            quote: string;
         };
         /** DraftTerm */
         DraftTerm: {
@@ -2620,6 +2743,65 @@ export interface components {
             title: string;
             /** Passed */
             passed: boolean;
+        };
+        /** QuizRunOut */
+        QuizRunOut: {
+            /** Id */
+            id: number;
+            /** Material Id */
+            material_id: number;
+            /** Status */
+            status: string;
+            /** Error */
+            error: string | null;
+            /** Rounds */
+            rounds: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Status Updated At
+             * Format: date-time
+             */
+            status_updated_at: string;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            draft: components["schemas"]["DraftOut"] | null;
+            /** Model */
+            model: string | null;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Approved Question Ids */
+            approved_question_ids: number[] | null;
+        };
+        /** QuizRunSummaryOut */
+        QuizRunSummaryOut: {
+            /** Id */
+            id: number;
+            /** Material Id */
+            material_id: number;
+            /** Status */
+            status: string;
+            /** Error */
+            error: string | null;
+            /** Rounds */
+            rounds: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Status Updated At
+             * Format: date-time
+             */
+            status_updated_at: string;
+            /** Reviewed At */
+            reviewed_at: string | null;
         };
         /** QuizStatRow */
         QuizStatRow: {
@@ -4897,6 +5079,165 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runs_api_v1_materials__material_id__quiz_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizRunSummaryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_run_api_v1_materials__material_id__quiz_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_api_v1_quiz_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_v1_quiz_runs__run_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_run_api_v1_quiz_runs__run_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizRunOut"];
                 };
             };
             /** @description Validation Error */

@@ -6,12 +6,14 @@ import type { Lesson, Material, Program } from "@/api/types";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { lessonQuery } from "@/features/learning";
 import { parseId } from "@/lib/ids";
 
 import { builderProgramQuery } from "../builder/api";
 import { DraftPanel, DraftSkeleton } from "../drafts/components/draft-panel";
 import { textState } from "../drafts/draft-model";
+import { RunPanel } from "../quiz-runs/components/run-panel";
 
 interface PageIds {
   courseId: number;
@@ -45,6 +47,12 @@ interface DraftViewProps {
 
 function DraftView({ ids, lesson, material, module }: DraftViewProps) {
   const text = textState(material.processing_status);
+  const target = {
+    courseId: ids.courseId,
+    moduleId: module.id,
+    materialId: material.id,
+    quizId: module.quiz_id,
+  };
   return (
     <div className="container-page flex max-w-4xl flex-col gap-6 py-8">
       <title>{`Study draft · ${material.title} · Atrium`}</title>
@@ -61,14 +69,18 @@ function DraftView({ ids, lesson, material, module }: DraftViewProps) {
         </p>
       </header>
       {text.kind === "ready" ? (
-        <DraftPanel
-          target={{
-            courseId: ids.courseId,
-            moduleId: module.id,
-            materialId: material.id,
-            quizId: module.quiz_id,
-          }}
-        />
+        <Tabs defaultValue="draft">
+          <TabsList>
+            <TabsTrigger value="draft">Study draft</TabsTrigger>
+            <TabsTrigger value="agents">Quiz agents</TabsTrigger>
+          </TabsList>
+          <TabsContent value="draft" className="flex flex-col gap-6">
+            <DraftPanel target={target} />
+          </TabsContent>
+          <TabsContent value="agents" className="flex flex-col gap-6">
+            <RunPanel target={target} />
+          </TabsContent>
+        </Tabs>
       ) : (
         <EmptyState
           icon={FileText}
