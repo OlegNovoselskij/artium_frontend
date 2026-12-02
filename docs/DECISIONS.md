@@ -44,3 +44,7 @@ One line per decision where the docs were silent.
 - `index.html` carries a static first-paint shell (top bar and hero text) that React replaces on mount, so first contentful paint does not wait for the JavaScript bundle.
 - Course covers are chosen as an image file (JPG, PNG or WebP, up to 5 MB), previewed in the form and uploaded to storage right after the course is saved; the form no longer sends `cover_url`, and a failed cover upload keeps the saved course and shows a toast.
 - A material's AI study draft has its own page (not the lesson panel), nothing is preselected for approval, and the page polls only while the draft is being written.
+- The course assistant is a tab of the lesson player, shown to signed-in users only, because `/chat` needs a token; it searches the whole course, not only the open lesson.
+- The API has no way to read a conversation back, so the messages live in the TanStack Query cache per user and course (never garbage collected, cleared on sign out); they survive moving between lessons and are lost on a page reload, and the server thread stays until the student deletes it.
+- A question that fails stays in the text box with the API message; a 404 means the thread is gone, so the local conversation is cleared and the next question starts a new one; a 429 uses the shared cooldown notice.
+

@@ -1,4 +1,6 @@
 import type {
+  AnswerSource,
+  ChatReply,
   Course,
   CourseListItem,
   Enrollment,
@@ -144,6 +146,33 @@ export function buildHistoryItem(
       minutes_completed: 0,
     },
     last_activity_at: null,
+    ...overrides,
+  };
+}
+
+export function buildAnswerSource(overrides: Partial<AnswerSource> = {}): AnswerSource {
+  return {
+    chunk_id: 501,
+    content: "Unprocessed messages move to the dead-letter queue after several failed attempts.",
+    course_id: 1,
+    course_title: "TypeScript from zero",
+    lesson_id: 101,
+    lesson_title: "Why types matter",
+    material_id: 31,
+    material_title: "Queues handbook",
+    page: 4,
+    headings: ["Message queues", "Dead-letter queue"],
+    ...overrides,
+  };
+}
+
+export function buildChatReply(overrides: Partial<ChatReply> = {}): ChatReply {
+  return {
+    thread_id: "7f0c1a52-3d4e-4b6a-9f10-2a5c8e9d1b34",
+    clarification: "",
+    found: true,
+    answer: "Failed messages go to the dead-letter queue.",
+    sources: [buildAnswerSource()],
     ...overrides,
   };
 }

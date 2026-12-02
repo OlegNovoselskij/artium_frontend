@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AssistantPanel } from "@/features/assistant";
 import { useAuth } from "@/features/auth";
 import {
   courseDetailQuery,
@@ -64,6 +65,7 @@ function PlayerView({ courseId, lessonId }: { courseId: number; lessonId: number
   const program = useQuery(courseProgramQuery(courseId));
   const lesson = useQuery(lessonQuery(lessonId));
   const enrollment = useCourseEnrollment(courseId);
+  const signedInUserId = session.status === "authenticated" ? session.user.id : null;
 
   const access = course.data
     ? resolveCourseAccess({ session, course: course.data, enrollment: enrollment.data })
@@ -203,6 +205,9 @@ function PlayerView({ courseId, lessonId }: { courseId: number; lessonId: number
             <TabsList aria-label="Lesson sections">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="materials">Materials ({lessonData.materials.length})</TabsTrigger>
+              {signedInUserId === null ? null : (
+                <TabsTrigger value="assistant">Assistant</TabsTrigger>
+              )}
             </TabsList>
             <TabsContent value="overview">
               {lessonData.content ? (
@@ -214,6 +219,11 @@ function PlayerView({ courseId, lessonId }: { courseId: number; lessonId: number
             <TabsContent value="materials">
               <LessonMaterials materials={lessonData.materials} />
             </TabsContent>
+            {signedInUserId === null ? null : (
+              <TabsContent value="assistant">
+                <AssistantPanel courseId={courseId} userId={signedInUserId} />
+              </TabsContent>
+            )}
           </Tabs>
         </div>
         <aside

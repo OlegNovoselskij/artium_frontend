@@ -1413,6 +1413,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search Materials
+         * @description The pieces of lesson materials closest in meaning to the query, only from lessons the user may open.
+         *     The nearest ones are returned even when nothing is really about the query.
+         */
+        post: operations["search_materials_api_v1_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask About Materials
+         * @description An answer written by a model only from the lessons the user may open, with the pieces it is based on.
+         *     `found` is false when they do not answer the question. The answer can be wrong: check it with the sources.
+         */
+        post: operations["ask_about_materials_api_v1_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chat About Materials
+         * @description A conversation with an agent that searches the lessons the user may open, tries another wording when the
+         *     first search finds nothing, and asks back when the question is too vague. Send `thread_id` of the previous
+         *     reply to continue. The answer can be wrong: check it with the sources.
+         */
+        post: operations["chat_about_materials_api_v1_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/{thread_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Conversation
+         * @description Deletes the conversation with all its messages.
+         */
+        delete: operations["delete_conversation_api_v1_chat__thread_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1455,10 +1539,52 @@ export interface components {
             /** Teacher Comment */
             teacher_comment: string | null;
         };
+        /**
+         * AnswerSource
+         * @description A piece of a lesson material the answer is based on, with its text, so the reader can check the answer.
+         */
+        AnswerSource: {
+            /** Chunk Id */
+            chunk_id: number;
+            /** Content */
+            content: string;
+            /** Course Id */
+            course_id: number;
+            /** Course Title */
+            course_title: string;
+            /** Lesson Id */
+            lesson_id: number;
+            /** Lesson Title */
+            lesson_title: string;
+            /** Material Id */
+            material_id: number;
+            /** Material Title */
+            material_title: string;
+            /** Page */
+            page: number | null;
+            /** Headings */
+            headings: string[];
+        };
         /** ApproveRequest */
         ApproveRequest: {
             /** Question Indexes */
             question_indexes: number[];
+        };
+        /** AskRequest */
+        AskRequest: {
+            /** Question */
+            question: string;
+            /** Course Id */
+            course_id?: number | null;
+        };
+        /** AskResponse */
+        AskResponse: {
+            /** Found */
+            found: boolean;
+            /** Answer */
+            answer: string;
+            /** Sources */
+            sources: components["schemas"]["AnswerSource"][];
         };
         /** AttemptOut */
         AttemptOut: {
@@ -1595,6 +1721,31 @@ export interface components {
              * Format: date-time
              */
             issued_at: string;
+        };
+        /** ChatRequest */
+        ChatRequest: {
+            /** Question */
+            question: string;
+            /** Thread Id */
+            thread_id?: string | null;
+            /** Course Id */
+            course_id?: number | null;
+        };
+        /** ChatResponse */
+        ChatResponse: {
+            /**
+             * Thread Id
+             * Format: uuid
+             */
+            thread_id: string;
+            /** Clarification */
+            clarification: string;
+            /** Found */
+            found: boolean;
+            /** Answer */
+            answer: string;
+            /** Sources */
+            sources: components["schemas"]["AnswerSource"][];
         };
         /** ConfirmCoverRequest */
         ConfirmCoverRequest: {
@@ -1819,6 +1970,34 @@ export interface components {
              * Format: email
              */
             email: string;
+        };
+        /**
+         * FoundChunk
+         * @description A piece of a lesson material that is close to the query, with what is needed to show the source.
+         */
+        FoundChunk: {
+            /** Chunk Id */
+            chunk_id: number;
+            /** Content */
+            content: string;
+            /** Distance */
+            distance: number;
+            /** Course Id */
+            course_id: number;
+            /** Course Title */
+            course_title: string;
+            /** Lesson Id */
+            lesson_id: number;
+            /** Lesson Title */
+            lesson_title: string;
+            /** Material Id */
+            material_id: number;
+            /** Material Title */
+            material_title: string;
+            /** Page */
+            page: number | null;
+            /** Headings */
+            headings: string[];
         };
         /** FunnelOut */
         FunnelOut: {
@@ -2638,6 +2817,18 @@ export interface components {
             rating?: number | null;
             /** Comment */
             comment?: string | null;
+        };
+        /** SearchRequest */
+        SearchRequest: {
+            /** Query */
+            query: string;
+            /** Course Id */
+            course_id?: number | null;
+            /**
+             * Limit
+             * @default 5
+             */
+            limit: number;
         };
         /** SignedUrl */
         SignedUrl: {
@@ -5892,6 +6083,134 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RecommendationOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_materials_api_v1_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundChunk"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_about_materials_api_v1_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chat_about_materials_api_v1_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_conversation_api_v1_chat__thread_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

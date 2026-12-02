@@ -60,3 +60,5 @@ export type Generation = Schemas["GenerationOut"];
 export type GenerationSummary = Schemas["GenerationSummaryOut"];
 export type StudyDraft = Schemas["StudyPackDraft"];
 export type DraftQuestion = Schemas["DraftQuestion"];
+export type ChatReply = Schemas["ChatResponse"];
+export type AnswerSource = Schemas["AnswerSource"];

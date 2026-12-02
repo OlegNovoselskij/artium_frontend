@@ -140,6 +140,15 @@ All paths are relative to `/api/v1` unless they start with `/health`, `/admin` o
 | GET `/reports/teacher/courses/{id}/questions` | teacher | Per-question difficulty |
 | GET `/reports/teacher/courses/{id}/students` | teacher | Student list and progress |
 
+## Course assistant (AI, rate limited)
+
+| Method and path | Access | Purpose |
+|---|---|---|
+| POST `/chat` | user | Send a message. A new conversation takes `course_id`, a continued one takes `thread_id`. Returns `thread_id`, `clarification`, `found`, `answer`, `sources` |
+| DELETE `/chat/{thread_id}` | owner | Delete the conversation with all its messages |
+| POST `/ask` | user | One question without memory, same answer shape |
+| POST `/search` | user | Search the readable lesson materials |
+
 ## Other
 
 | Method and path | Access | Purpose |
